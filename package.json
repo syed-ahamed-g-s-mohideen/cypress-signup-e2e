@@ -13,7 +13,7 @@
         "url": "git+https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e.git"
     },
     "license": "MIT",
-    "author": "Syed Ahamed G S Mohieen",
+    "author": "Syed Ahamed G S Mohideen",
     "scripts": {
         "lint": "eslint . --max-warnings 0",
         "lint:fix": "eslint . --fix",
