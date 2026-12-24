@@ -1,47 +1,31 @@
-const { defineConfig } = require('cypress');
+import createBundler from '@bahmutov/cypress-esbuild-preprocessor';
+import { plugin as addCypressGrepPlugin } from '@cypress/grep/plugin';
+import { defineConfig } from 'cypress';
 
-const path = require('path');
-const webpackPreprocessor = require('@cypress/webpack-preprocessor');
-const webpackConfig = require('./webpack.config.js');
-const fs = require('fs');
-
-module.exports = defineConfig({
-    e2e: {
-        testIsolation: false,
-        baseUrl: 'https://www.automationexercise.com/',
-        setupNodeEvents(on, config) {
-            on(
-                'file:preprocessor',
-                webpackPreprocessor({
-                    webpackOptions: webpackConfig,
-                })
-            );
-
-            on('task', {
-                joinPath(segments) {
-                    if (Array.isArray(segments)) return path.join(...segments);
-                    throw new Error('Expected array of path segments.');
-                },
-                ensureFileExists(filePath) {
-                    if (!fs.existsSync(filePath)) {
-                        fs.writeFileSync(filePath, '', { flag: 'w' }); // Create empty file
-                    }
-                    return true; // File now exists, so always return true
-                },
-            });
-            return config;
-        },
-        specPattern: '**.cy.js',
-        excludeSpecPattern: '**.sk.cy.js',
-    },
-    chromeWebSecurity: false,
-    experimentalMemoryManagement: true,
+export default defineConfig({
     viewportWidth: 1366,
     viewportHeight: 768,
-    defaultCommandTimeout: 30000,
-    requestTimeout: 30000,
-    responseTimeout: 30000,
-    numTestsKeptInMemory: 5,
+    defaultCommandTimeout: 15000,
+    pageLoadTimeout: 60000,
+    video: false,
     watchForFileChanges: false,
-    scrollBehavior: 'center',
+    // Ads and trackers slow the practice site down and cover its buttons.
+    blockHosts: [
+        '*.doubleclick.net',
+        '*.googlesyndication.com',
+        '*.googletagservices.com',
+        '*.googletagmanager.com',
+        '*.google-analytics.com',
+        '*.adtrafficquality.google',
+    ],
+    expose: { grepOmitFiltered: true, grepFilterSpecs: true },
+    e2e: {
+        baseUrl: 'https://www.automationexercise.com',
+        specPattern: 'cypress/tests/**/*_spec.js',
+        setupNodeEvents(on, config) {
+            on('file:preprocessor', createBundler({ tsconfig: 'jsconfig.json' }));
+            addCypressGrepPlugin(config);
+            return config;
+        },
+    },
 });
