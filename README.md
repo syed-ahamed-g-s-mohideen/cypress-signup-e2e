@@ -50,8 +50,8 @@ cypress/
 
 [![CI](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml)
 
-GitHub Actions runs lint and the smoke test on every push and pull request. All the tests run every Monday, or by hand
-from the Actions tab. When a test fails, its screenshots are attached to the run.
+GitHub Actions runs lint on every push and pull request. It does not run the tests: the practice site shows GitHub’s
+servers a bot check instead of its pages, and the suite does not try to get past it. Run the tests on your own machine.
 
 ## Limits
 
