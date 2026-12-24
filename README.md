@@ -38,19 +38,19 @@ cypress/
   support/utils/                            test users, the account API, tags
 ```
 
-- **A spec never calls `cy`.** It calls page objects and utils, so a changed page is fixed in one place. A lint rule
+- A spec never calls `cy`. It calls page objects and utils, so a changed page is fixed in one place. A lint rule
   enforces it.
-- **Imports use aliases**, `@pages` and `@utils`, set in `jsconfig.json`.
-- **Every test makes its own user** with Faker, on the reserved `example.com` domain, and removes the account it created
+- Imports use aliases, `@pages` and `@utils`, set in `jsconfig.json`.
+- Every test makes its own user with Faker, on the reserved `example.com` domain, and removes the account it created
   through the site's account API.
-- **Every test has a description** in a comment, and a `@smoke` or `@regression` tag.
-- **ESLint** checks the Cypress, import, formatting and JSDoc rules.
+- Every test has a description in a comment, and a `@smoke` or `@regression` tag.
+- ESLint checks the Cypress, import, formatting and JSDoc rules.
 
 ## CI
 
 [![CI](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml)
 
-GitHub Actions runs lint on every push and pull request. It does not run the tests: the practice site shows GitHub’s
+GitHub Actions runs lint on every push and pull request. It does not run the tests: the practice site shows GitHub's
 servers a bot check instead of its pages, and the suite does not try to get past it. Run the tests on your own machine.
 
 ## Limits
