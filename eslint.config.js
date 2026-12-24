@@ -7,7 +7,7 @@ import jsdoc from 'eslint-plugin-jsdoc';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 
-/** Hooks and tests, which need a comment as much as a method does. */
+// Hooks and tests need a comment as much as a method does.
 const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|before|beforeEach|after|afterEach)$/]';
 
 export default [
@@ -46,6 +46,11 @@ export default [
             'jsdoc/require-jsdoc': ['error', { require: { ClassDeclaration: true, FunctionDeclaration: true, MethodDefinition: true, ArrowFunctionExpression: true } }],
             'jsdoc/tag-lines': ['error', 'never', { startLines: 0 }],
         },
+    },
+    {
+        // A selector entry needs no more than a trailing comment.
+        files: ['cypress/support/pages/**/selectors.js'],
+        rules: { 'jsdoc/require-jsdoc': 'off' },
     },
     {
         // A spec reads as steps. Browser commands belong to page objects and utils.

@@ -1,5 +1,6 @@
 import loginPage from '@pages/loginPage/loginPage';
 import signupPage from '@pages/signupPage/signupPage';
+import { deleteAccount } from '@utils/accountApi';
 import { TEST_TAG_REGRESSION } from '@utils/tags';
 import { buildUser } from '@utils/users';
 
@@ -18,6 +19,13 @@ describe('Sign-up: required fields', () => {
         loginPage.open();
         loginPage.startSignup(user);
         signupPage.verifyOpen();
+    });
+
+    /**
+     * Removes the account, in case the form was sent after all.
+     */
+    afterEach('Delete the account', () => {
+        deleteAccount(user);
     });
 
     REQUIRED_FIELDS.forEach((field) => {

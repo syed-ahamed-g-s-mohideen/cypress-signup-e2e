@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 
-/** Countries the sign-up form offers. */
+// Countries the sign-up form offers.
 const COUNTRIES = ['India', 'United States', 'Canada', 'Australia', 'Israel', 'New Zealand', 'Singapore'];
 
 /**

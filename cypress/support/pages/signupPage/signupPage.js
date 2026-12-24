@@ -1,9 +1,6 @@
 import selectors from './selectors';
 
-/** Fields that are typed into. */
 const TEXT_FIELDS = ['name', 'password', 'firstName', 'lastName', 'company', 'address1', 'address2', 'state', 'city', 'zipcode', 'mobileNumber'];
-
-/** Fields that are chosen from a list. */
 const LIST_FIELDS = ['birthDay', 'birthMonth', 'birthYear', 'country'];
 
 /**
@@ -43,8 +40,8 @@ class SignupPage {
      */
     verifyOnlyFieldRefused(field) {
         cy.get(selectors.createAccount)
-            .closest('form')
-            .find(':invalid')
+            .closest(selectors.form)
+            .find(selectors.invalidField)
             .should('have.length', 1)
             .and('match', selectors[field]);
         cy.location('pathname').should('eq', '/signup');

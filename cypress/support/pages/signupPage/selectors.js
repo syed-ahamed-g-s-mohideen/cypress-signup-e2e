@@ -1,26 +1,23 @@
 const selectors = {
-    /**
-     * Mr or Mrs radio button.
-     * @param {string} title - "Mr" or "Mrs".
-     * @returns {string} The selector.
-     */
-    title: (title) => `input[name=title][value="${title}"]`,
+    title: (title) => `input[name=title][value="${title}"]`, // Radio button, "Mr" or "Mrs"
     name: '[data-qa=name]', // Display name, filled in from the first step
-    password: '[data-qa=password]', // Password
-    birthDay: '[data-qa=days]', // Day of birth
-    birthMonth: '[data-qa=months]', // Month of birth
-    birthYear: '[data-qa=years]', // Year of birth
-    firstName: '[data-qa=first_name]', // First name
-    lastName: '[data-qa=last_name]', // Last name
-    company: '[data-qa=company]', // Company
-    address1: '[data-qa=address]', // First address line
-    address2: '[data-qa=address2]', // Second address line
-    country: '[data-qa=country]', // Country
-    state: '[data-qa=state]', // State
-    city: '[data-qa=city]', // City
-    zipcode: '[data-qa=zipcode]', // Postal code
-    mobileNumber: '[data-qa=mobile_number]', // Mobile number
+    password: '[data-qa=password]',
+    birthDay: '[data-qa=days]',
+    birthMonth: '[data-qa=months]',
+    birthYear: '[data-qa=years]',
+    firstName: '[data-qa=first_name]',
+    lastName: '[data-qa=last_name]',
+    company: '[data-qa=company]',
+    address1: '[data-qa=address]',
+    address2: '[data-qa=address2]',
+    country: '[data-qa=country]',
+    state: '[data-qa=state]',
+    city: '[data-qa=city]',
+    zipcode: '[data-qa=zipcode]',
+    mobileNumber: '[data-qa=mobile_number]',
     createAccount: '[data-qa=create-account]', // Sends the form
+    form: 'form', // Form around the button
+    invalidField: ':invalid', // A field the browser refuses
 };
 
 export default selectors;
