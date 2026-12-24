@@ -46,6 +46,13 @@ cypress/
 - **Every test has a description** in a comment, and a `@smoke` or `@regression` tag.
 - **ESLint** checks the Cypress, import, formatting and JSDoc rules.
 
+## CI
+
+[![CI](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml)
+
+GitHub Actions runs lint and the smoke test on every push and pull request. All the tests run every Monday, or by hand
+from the Actions tab. When a test fails, its screenshots are attached to the run.
+
 ## Limits
 
 The site belongs to others. When it is down, slow or changes, these tests fail.
