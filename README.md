@@ -56,7 +56,3 @@ servers a bot check instead of its pages, and the suite does not try to get past
 ## Limits
 
 The site belongs to others. When it is down, slow or changes, these tests fail.
-
-## Licence
-
-[MIT](LICENSE)
