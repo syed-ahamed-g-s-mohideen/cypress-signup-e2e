@@ -46,12 +46,21 @@ cypress/
 - Every test has a description in a comment, and a `@smoke` or `@regression` tag.
 - ESLint checks the Cypress, import, formatting and JSDoc rules.
 
-## CI
+## Lint and local test run
 
-[![CI](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml)
+[![Lint](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/cypress-signup-e2e/actions/workflows/ci.yml)
 
-GitHub Actions runs lint on every push to `master` and every pull request. It does not run the tests: the practice site shows GitHub's
-servers a bot check instead of its pages, and the suite does not try to get past it. Run the tests on your own machine.
+The badge reflects ESLint only (`npm run lint`) on every push to `master` and every pull request. GitHub Actions does
+not run the Cypress specs: the practice site shows GitHub's servers a bot check instead of its pages, and the suite
+does not try to get past it. Run the tests on your own machine.
+
+Latest local run (`npm run cy:run`, 2026-12-30, Cypress 16.7.0, headless Chrome 159):
+
+| Spec | Tests | Passing | Failing | Duration |
+|---|---:|---:|---:|---:|
+| `signup_register_spec.js` | 2 | 2 | 0 | 00:15 |
+| `signup_required_fields_spec.js` | 9 | 9 | 0 | 01:32 |
+| **Total** | **11** | **11** | **0** | **01:47** |
 
 ## Limits
 
