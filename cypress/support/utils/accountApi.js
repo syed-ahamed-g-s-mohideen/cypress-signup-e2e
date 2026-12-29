@@ -1,14 +1,38 @@
 /**
- * Calls the site's account API and reads its answer. The API always replies with HTTP 200 and puts the
- * real status in the body.
- * @param {string} method - HTTP method.
- * @param {string} url - Path of the endpoint.
- * @param {object} body - Form fields to send.
- * @returns {Cypress.Chainable<number>} The status code found in the body.
+ * Maps user fields from buildUser to the keys returned by /api/getUserDetailByEmail.
+ * The endpoint omits mobile_number and password, so every field it does expose is checked.
  */
-const callAccountApi = (method, url, body) => cy
-    .request({ method, url, body, form: true, log: false })
-    .then((response) => JSON.parse(response.body).responseCode);
+const SAVED_FIELDS = [
+    ['name', 'name'],
+    ['email', 'email'],
+    ['title', 'title'],
+    ['birthDay', 'birth_day'],
+    ['birthMonth', 'birth_month'],
+    ['birthYear', 'birth_year'],
+    ['firstName', 'first_name'],
+    ['lastName', 'last_name'],
+    ['company', 'company'],
+    ['address1', 'address1'],
+    ['address2', 'address2'],
+    ['country', 'country'],
+    ['state', 'state'],
+    ['city', 'city'],
+    ['zipcode', 'zipcode'],
+];
+
+/**
+ * Calls the site's account API and parses its JSON answer. The API always replies with HTTP 200 and puts
+ * the real status in the body.
+ * @param {object} options - Request options.
+ * @param {string} options.method - HTTP method.
+ * @param {string} options.url - Path of the endpoint.
+ * @param {object} [options.body] - Form fields to send.
+ * @param {object} [options.qs] - Query string parameters.
+ * @returns {Cypress.Chainable<object>} The parsed JSON body.
+ */
+const callAccountApi = ({ method, url, body, qs }) => cy
+    .request({ method, url, body, qs, form: Boolean(body), log: false })
+    .then((response) => (typeof response.body === 'string' ? JSON.parse(response.body) : response.body));
 
 /**
  * Creates an account without going through the pages, for tests that need one to exist.
@@ -17,15 +41,36 @@ const callAccountApi = (method, url, body) => cy
 export const createAccount = (user) => {
     const { birthDay, birthMonth, birthYear, firstName, lastName, mobileNumber, ...rest } = user;
 
-    callAccountApi('POST', '/api/createAccount', {
-        ...rest,
-        birth_date: birthDay,
-        birth_month: birthMonth,
-        birth_year: birthYear,
-        firstname: firstName,
-        lastname: lastName,
-        mobile_number: mobileNumber,
-    }).should('eq', 201);
+    callAccountApi({
+        method: 'POST',
+        url: '/api/createAccount',
+        body: {
+            ...rest,
+            birth_date: birthDay,
+            birth_month: birthMonth,
+            birth_year: birthYear,
+            firstname: firstName,
+            lastname: lastName,
+            mobile_number: mobileNumber,
+        },
+    }).its('responseCode').should('eq', 201);
+};
+
+/**
+ * Reads an account back by email through the API and verifies that the saved details match the test user.
+ * @param {object} user - A user from buildUser.
+ */
+export const verifyAccountSaved = (user) => {
+    callAccountApi({
+        method: 'GET',
+        url: '/api/getUserDetailByEmail',
+        qs: { email: user.email },
+    }).then((payload) => {
+        expect(payload.responseCode, 'responseCode').to.eq(200);
+        SAVED_FIELDS.forEach(([field, apiField]) => {
+            expect(payload.user[apiField], field).to.eq(user[field]);
+        });
+    });
 };
 
 /**
@@ -36,5 +81,9 @@ export const createAccount = (user) => {
 export const deleteAccount = (user) => {
     const { email, password } = user;
 
-    callAccountApi('DELETE', '/api/deleteAccount', { email, password }).should('be.oneOf', [200, 404]);
+    callAccountApi({
+        method: 'DELETE',
+        url: '/api/deleteAccount',
+        body: { email, password },
+    }).its('responseCode').should('be.oneOf', [200, 404]);
 };
