@@ -1,7 +1,7 @@
 import accountCreatedPage from '@pages/accountCreatedPage/accountCreatedPage';
 import loginPage from '@pages/loginPage/loginPage';
 import signupPage from '@pages/signupPage/signupPage';
-import { createAccount, deleteAccount } from '@utils/accountApi';
+import { createAccount, deleteAccount, verifyAccountSaved } from '@utils/accountApi';
 import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 import { buildUser } from '@utils/users';
 
@@ -24,8 +24,8 @@ describe('Sign-up: registration', () => {
     });
 
     /**
-     * Test Description: Registers a new user through both steps and verifies the confirmation and that the
-     * user is signed in.
+     * Test Description: Registers a new user through both steps and verifies the confirmation, that the
+     * user is signed in, and that the saved account details match the test user.
      */
     it('Registers a new user', TEST_TAG_SMOKE, () => {
         loginPage.startSignup(user);
@@ -34,6 +34,7 @@ describe('Sign-up: registration', () => {
         accountCreatedPage.verifyCreated();
         accountCreatedPage.continueToShop();
         accountCreatedPage.verifySignedInAs(user.name);
+        verifyAccountSaved(user);
     });
 
     /**
