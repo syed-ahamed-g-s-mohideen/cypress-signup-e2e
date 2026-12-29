@@ -1,4 +1,4 @@
-name: CI
+name: Lint
 
 # Lint only. The practice site puts a bot check in front of GitHub's servers, so the tests are run locally.
 on:
