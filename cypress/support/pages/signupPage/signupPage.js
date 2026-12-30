@@ -28,14 +28,19 @@ class SignupPage {
     }
 
     /**
-     * Presses "Create Account".
+     * Presses "Create Account" while watching for the sign-up submission request.
      */
     submit() {
+        const onSignupRequest = cy.spy().as('signupRequest');
+        cy.intercept('POST', '/signup', (req) => {
+            onSignupRequest(req);
+        });
         cy.get(selectors.createAccount).click();
     }
 
     /**
-     * Verifies that the browser held the form back because of one field and no other.
+     * Verifies that the browser refused the submit because of one field and no other: only that field is
+     * invalid, the browser moved focus to it, and no sign-up request was sent.
      * @param {string} field - Name of the field, as in the user object.
      */
     verifyOnlyFieldRefused(field) {
@@ -43,7 +48,9 @@ class SignupPage {
             .closest(selectors.form)
             .find(selectors.invalidField)
             .should('have.length', 1)
-            .and('match', selectors[field]);
+            .and('match', selectors[field])
+            .and('be.focused');
+        cy.get('@signupRequest').should('not.have.been.called');
         cy.location('pathname').should('eq', '/signup');
     }
 }
