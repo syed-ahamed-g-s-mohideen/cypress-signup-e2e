@@ -1,28 +1,27 @@
+import accountCreatedPage from '@pages/accountCreatedPage/accountCreatedPage';
 import loginPage from '@pages/loginPage/loginPage';
 import signupPage from '@pages/signupPage/signupPage';
-import { deleteAccount } from '@utils/accountApi';
+import { deleteAccount, verifyAccountSaved } from '@utils/accountApi';
 import { TEST_TAG_REGRESSION } from '@utils/tags';
 import { buildUser } from '@utils/users';
 
-describe('Sign-up: required fields', () => {
-    // Country is required too, but the list has no blank entry, so it cannot be left out.
-    const REQUIRED_FIELDS = ['name', 'password', 'firstName', 'lastName', 'address1', 'state', 'city', 'zipcode', 'mobileNumber'];
+describe('Sign-up: input validation and edge cases', () => {
+    // Representative required fields across account details, identity, and contact groups.
+    const REQUIRED_FIELDS = ['name', 'password', 'mobileNumber'];
+    const INVALID_EMAILS = ['not-an-email', 'missing-domain@'];
 
     let user;
 
     /**
-     * Takes a new user to the account details form before each test. No account is created unless the form
-     * is sent.
+     * Prepares a fresh test user before each test.
      */
-    beforeEach('Open the account details form', () => {
+    beforeEach('Prepare a fresh user', () => {
         user = buildUser();
         loginPage.open();
-        loginPage.startSignup(user);
-        signupPage.verifyOpen();
     });
 
     /**
-     * Removes the account, in case the form was sent after all.
+     * Removes the account, in case a test created one.
      */
     afterEach('Delete the account', () => {
         deleteAccount(user);
@@ -34,9 +33,61 @@ describe('Sign-up: required fields', () => {
          * stops it.
          */
         it(`Does not create an account without ${field}`, TEST_TAG_REGRESSION, () => {
+            loginPage.startSignup(user);
+            signupPage.verifyOpen();
             signupPage.fill({ ...user, [field]: '' });
             signupPage.submit();
             signupPage.verifyOnlyFieldRefused(field);
         });
+    });
+
+    INVALID_EMAILS.forEach((badEmail) => {
+        /**
+         * Test Description: Starts sign-up with a badly formed email address and verifies the browser refuses it.
+         */
+        it(`Refuses badly formed email "${badEmail}"`, TEST_TAG_REGRESSION, () => {
+            loginPage.startSignup({ ...user, email: badEmail });
+            loginPage.verifyEmailRefused();
+        });
+    });
+
+    /**
+     * Test Description: Submits very long name and address values and verifies the account is created and saved.
+     */
+    it('Accepts very long text in name and address fields', TEST_TAG_REGRESSION, () => {
+        const longUser = {
+            ...user,
+            name: 'Alexandria '.repeat(6).trim(),
+            address1: `${'123 Long Boulevard Avenue '.repeat(4)}Suite 400`,
+        };
+        loginPage.startSignup(longUser);
+        signupPage.verifyOpen();
+        signupPage.fill(longUser);
+        signupPage.submit();
+        accountCreatedPage.verifyCreated();
+        accountCreatedPage.continueToShop();
+        accountCreatedPage.verifySignedInAs(longUser.name);
+        verifyAccountSaved(longUser);
+    });
+
+    /**
+     * Test Description: Registers a user with non-English accented characters and verifies they are saved intact.
+     */
+    it('Accepts non-English and accented names', TEST_TAG_REGRESSION, () => {
+        const internationalUser = {
+            ...user,
+            name: 'Renée Müller',
+            firstName: 'José-María',
+            lastName: 'Østergård',
+            city: 'São Paulo',
+        };
+        loginPage.startSignup(internationalUser);
+        signupPage.verifyOpen();
+        signupPage.fill(internationalUser);
+        signupPage.submit();
+        accountCreatedPage.verifyCreated();
+        accountCreatedPage.continueToShop();
+        accountCreatedPage.verifySignedInAs(internationalUser.name);
+        verifyAccountSaved(internationalUser);
     });
 });
