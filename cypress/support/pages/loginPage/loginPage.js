@@ -30,6 +30,14 @@ class LoginPage {
     verifyEmailTaken() {
         cy.get(selectors.signupError).should('have.text', 'Email Address already exist!');
     }
+
+    /**
+     * Verifies that the browser refused the first sign-up step because the email format is invalid.
+     */
+    verifyEmailRefused() {
+        cy.get(selectors.signupEmail).should('match', ':invalid').and('be.focused');
+        cy.location('pathname').should('eq', '/login');
+    }
 }
 
 export default new LoginPage();
