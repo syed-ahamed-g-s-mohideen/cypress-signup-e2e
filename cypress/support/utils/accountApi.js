@@ -57,10 +57,11 @@ export const createAccount = (user) => {
 };
 
 /**
- * Reads an account back by email through the API and verifies that the saved details match the test user.
+ * Reads an account back by email through the API and verifies that the saved details match the test user. The API
+ * returns neither the password nor the mobile number, so those two are not compared.
  * @param {object} user - A user from buildUser.
  */
-export const verifyAccountSaved = (user) => {
+export const checkAccountSaved = (user) => {
     callAccountApi({
         method: 'GET',
         url: '/api/getUserDetailByEmail',
@@ -71,6 +72,18 @@ export const verifyAccountSaved = (user) => {
             expect(payload.user[apiField], field).to.eq(user[field]);
         });
     });
+};
+
+/**
+ * Verifies through the API that no account uses this email address.
+ * @param {string} email - The address to look up.
+ */
+export const checkAccountMissing = (email) => {
+    callAccountApi({
+        method: 'GET',
+        url: '/api/getUserDetailByEmail',
+        qs: { email },
+    }).its('responseCode').should('eq', 404);
 };
 
 /**

@@ -22,6 +22,12 @@ export default defineConfig({
     e2e: {
         baseUrl: 'https://www.automationexercise.com',
         specPattern: 'cypress/tests/**/*_spec.js',
+        /**
+         * Bundles each spec with esbuild and filters the tests by tag.
+         * @param {Cypress.PluginEvents} on - Registers an event handler.
+         * @param {Cypress.PluginConfigOptions} config - The resolved configuration.
+         * @returns {Cypress.PluginConfigOptions} The configuration, with the tag filter applied.
+         */
         setupNodeEvents(on, config) {
             on('file:preprocessor', createBundler({ tsconfig: 'jsconfig.json' }));
             addCypressGrepPlugin(config);

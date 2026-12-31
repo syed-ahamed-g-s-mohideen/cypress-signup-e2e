@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 
 // Countries the sign-up form offers.
-const COUNTRIES = ['India', 'United States', 'Canada', 'Australia', 'Israel', 'New Zealand', 'Singapore'];
+export const COUNTRIES = ['India', 'United States', 'Canada', 'Australia', 'Israel', 'New Zealand', 'Singapore'];
 
 /**
  * Builds a new user from made-up details. Each call gives a new email on the reserved example.com domain,
