@@ -1,5 +1,5 @@
 /**
- * API keys by user field; the API omits password and mobile.
+ * Response field names by user field; password and mobile are omitted.
  */
 const SAVED_FIELDS = [
     ['name', 'name'],

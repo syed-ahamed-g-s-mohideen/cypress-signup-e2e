@@ -29,7 +29,7 @@ class AccountCreatedPage {
     /**
      * Checks the given values.
      * @param {object} [expected] - Expected values.
-     * @param {boolean} [expected.created] - Confirmation is shown.
+     * @param {true} [expected.created] - Confirmation is shown.
      * @param {string | false} [expected.signedInAs] - Menu name, or `false` for nobody.
      * @example
      * accountCreatedPage.checkAccountCreated({ signedInAs: false });
