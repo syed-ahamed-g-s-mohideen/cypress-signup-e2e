@@ -9,7 +9,7 @@ export default defineConfig({
     pageLoadTimeout: 60000,
     video: false,
     watchForFileChanges: false,
-    // Ads and trackers slow the practice site down and cover its buttons.
+    // Ads slow the site and cover buttons.
     blockHosts: [
         '*.doubleclick.net',
         '*.googlesyndication.com',
@@ -23,10 +23,10 @@ export default defineConfig({
         baseUrl: 'https://www.automationexercise.com',
         specPattern: 'cypress/tests/**/*_spec.js',
         /**
-         * Bundles each spec with esbuild and filters the tests by tag.
-         * @param {Cypress.PluginEvents} on - Registers an event handler.
-         * @param {Cypress.PluginConfigOptions} config - The resolved configuration.
-         * @returns {Cypress.PluginConfigOptions} The configuration, with the tag filter applied.
+         * Sets up esbuild and tag filtering.
+         * @param {Cypress.PluginEvents} on - Event registrar.
+         * @param {Cypress.PluginConfigOptions} config - Resolved configuration.
+         * @returns {Cypress.PluginConfigOptions} Updated configuration.
          */
         setupNodeEvents(on, config) {
             on('file:preprocessor', createBundler({ tsconfig: 'jsconfig.json' }));

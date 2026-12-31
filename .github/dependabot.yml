@@ -8,7 +8,7 @@ updates:
       npm-dependencies:
         patterns:
           - "*"
-        # A big version jump comes alone, so it cannot hold up the small updates.
+        # Majors come alone so they do not block small updates.
         update-types:
           - minor
           - patch

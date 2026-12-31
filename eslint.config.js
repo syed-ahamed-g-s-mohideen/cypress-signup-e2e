@@ -7,10 +7,10 @@ import jsdoc from 'eslint-plugin-jsdoc';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 
-// Hooks and tests need a comment as much as a method does.
+// Tests and hooks need JSDoc too.
 const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|before|beforeEach|after|afterEach)$/]';
 
-// Every way of writing a function or a class, so that none goes without a comment.
+// Every function and class form.
 const REQUIRE_JSDOC = {
     require: {
         ArrowFunctionExpression: true,
@@ -64,7 +64,7 @@ export default [
         },
     },
     {
-        // A spec reads as steps. Browser commands belong to page objects and utils.
+        // Browser commands belong in page objects and utils.
         files: ['cypress/tests/**/*.js'],
         rules: {
             'jsdoc/require-jsdoc': ['error', { ...REQUIRE_JSDOC, contexts: [TEST_BLOCKS] }],

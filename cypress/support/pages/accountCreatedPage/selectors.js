@@ -1,7 +1,7 @@
 const selectors = {
-    heading: '[data-qa=account-created]', // "Account Created!"
-    continueButton: '[data-qa=continue-button]', // Goes to the home page
-    navigation: '.navbar-nav', // Top menu, which names the signed-in user
+    heading: '[data-qa=account-created]',
+    continueButton: '[data-qa=continue-button]',
+    navigation: '.navbar-nav', // Top menu
 };
 
 export default selectors;

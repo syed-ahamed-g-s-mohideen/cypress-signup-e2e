@@ -1,13 +1,12 @@
-// What the browser matches on a field it will not send.
+// Fields the browser will not send.
 const REFUSED = ':invalid';
 
 /**
- * Replaces the text of a box and verifies what it then holds.
- * @param {string} selector - The box.
- * @param {string} value - Text to type, or `''` to leave the box empty.
- * @param {object} [options] - How to type.
- * @param {boolean} [options.log] - `false` keeps the typing out of the command log.
- * @returns {void}
+ * Replaces a box's text and verifies it.
+ * @param {string} selector - Box.
+ * @param {string} value - Text; `''` empties.
+ * @param {object} [options] - Typing options.
+ * @param {boolean} [options.log] - Logs the typing.
  */
 export const replaceText = (selector, value, { log = true } = {}) => {
     cy.get(selector).clear();
@@ -18,15 +17,12 @@ export const replaceText = (selector, value, { log = true } = {}) => {
 };
 
 /**
- * Verifies which fields of a form the browser refuses. When it refuses any, it has to have moved focus to the first
- * and stayed on the page.
- * @param {object} options - The form and what is expected of it.
- * @param {string} options.form - Selector of the form.
- * @param {Record<string, string>} options.fields - Selector of each field, by name.
- * @param {string[]} options.expected - Names of the refused fields, in form order. `[]` for none.
- * @param {string} options.path - Path of the page the form is on.
- * @returns {void}
- * @throws {Error} On a field name the form does not have.
+ * Verifies the browser-refused fields, with focus on the first.
+ * @param {object} options - Expectation.
+ * @param {string} options.form - Form selector.
+ * @param {Record<string, string>} options.fields - Selectors by name.
+ * @param {string[]} options.expected - Refused names, in order.
+ * @param {string} options.path - Page path.
  */
 export const checkRefusedFields = ({ form, fields, expected, path }) => {
     const unknown = expected.filter((field) => !Object.hasOwn(fields, field));

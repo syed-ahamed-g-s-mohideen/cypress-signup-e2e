@@ -1,12 +1,11 @@
 import { faker } from '@faker-js/faker';
 
-// Countries the sign-up form offers.
+// Countries on the form.
 export const COUNTRIES = ['India', 'United States', 'Canada', 'Australia', 'Israel', 'New Zealand', 'Singapore'];
 
 /**
- * Builds a new user from made-up details. Each call gives a new email on the reserved example.com domain,
- * so runs never clash and no real mailbox is addressed.
- * @returns {object} The details the sign-up form and the account API ask for.
+ * Builds a fake user with a unique example.com email.
+ * @returns {object} Form and API details.
  */
 export const buildUser = () => {
     const firstName = faker.person.firstName();

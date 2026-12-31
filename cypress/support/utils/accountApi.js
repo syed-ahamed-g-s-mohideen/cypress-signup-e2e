@@ -1,6 +1,5 @@
 /**
- * Maps user fields from buildUser to the keys returned by /api/getUserDetailByEmail.
- * The endpoint omits mobile_number and password, so every field it does expose is checked.
+ * API keys by user field; the API omits password and mobile.
  */
 const SAVED_FIELDS = [
     ['name', 'name'],
@@ -21,22 +20,21 @@ const SAVED_FIELDS = [
 ];
 
 /**
- * Calls the site's account API and parses its JSON answer. The API always replies with HTTP 200 and puts
- * the real status in the body.
+ * Calls the account API; the real status is in the body.
  * @param {object} options - Request options.
  * @param {string} options.method - HTTP method.
- * @param {string} options.url - Path of the endpoint.
- * @param {object} [options.body] - Form fields to send.
- * @param {object} [options.qs] - Query string parameters.
- * @returns {Cypress.Chainable<object>} The parsed JSON body.
+ * @param {string} options.url - Endpoint path.
+ * @param {object} [options.body] - Form fields.
+ * @param {object} [options.qs] - Query parameters.
+ * @returns {Cypress.Chainable<object>} Parsed body.
  */
 const callAccountApi = ({ method, url, body, qs }) => cy
     .request({ method, url, body, qs, form: Boolean(body), log: false })
     .then((response) => (typeof response.body === 'string' ? JSON.parse(response.body) : response.body));
 
 /**
- * Creates an account without going through the pages, for tests that need one to exist.
- * @param {object} user - A user from buildUser.
+ * Creates an account through the API.
+ * @param {object} user - Test user.
  */
 export const createAccount = (user) => {
     const { birthDay, birthMonth, birthYear, firstName, lastName, mobileNumber, ...rest } = user;
@@ -57,9 +55,8 @@ export const createAccount = (user) => {
 };
 
 /**
- * Reads an account back by email through the API and verifies that the saved details match the test user. The API
- * returns neither the password nor the mobile number, so those two are not compared.
- * @param {object} user - A user from buildUser.
+ * Verifies the saved account against the user.
+ * @param {object} user - Test user.
  */
 export const checkAccountSaved = (user) => {
     callAccountApi({
@@ -75,8 +72,8 @@ export const checkAccountSaved = (user) => {
 };
 
 /**
- * Verifies through the API that no account uses this email address.
- * @param {string} email - The address to look up.
+ * Verifies that no account exists.
+ * @param {string} email - Address.
  */
 export const checkAccountMissing = (email) => {
     callAccountApi({
@@ -87,9 +84,8 @@ export const checkAccountMissing = (email) => {
 };
 
 /**
- * Removes an account a test made, so runs leave nothing behind on the site. An account that was never
- * created answers 404, which is accepted.
- * @param {object} user - A user from buildUser.
+ * Deletes the test account, if it exists.
+ * @param {object} user - Test user.
  */
 export const deleteAccount = (user) => {
     const { email, password } = user;
