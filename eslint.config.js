@@ -10,10 +10,24 @@ import globals from 'globals';
 // Hooks and tests need a comment as much as a method does.
 const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|before|beforeEach|after|afterEach)$/]';
 
+// Every way of writing a function or a class, so that none goes without a comment.
+const REQUIRE_JSDOC = {
+    require: {
+        ArrowFunctionExpression: true,
+        ClassDeclaration: true,
+        ClassExpression: true,
+        FunctionDeclaration: true,
+        FunctionExpression: true,
+        MethodDefinition: true,
+    },
+    checkConstructors: true,
+    exemptEmptyConstructors: false,
+};
+
 export default [
     js.configs.recommended,
     jsdoc.configs['flat/recommended-error'],
-    { files: ['*.js'], languageOptions: { globals: globals.node } },
+    { files: ['*.js', 'unit/**/*.js'], languageOptions: { globals: globals.node } },
     { files: ['cypress/**/*.js'], ...cypress.configs.recommended },
     {
         plugins: {
@@ -42,21 +56,18 @@ export default [
             'simple-import-sort/exports': 'error',
             'simple-import-sort/imports': 'error',
 
+            'jsdoc/multiline-blocks': ['error', { noSingleLineBlocks: true, singleLineTags: [] }],
+            'jsdoc/no-undefined-types': ['error', { definedTypes: ['Cypress'] }],
             'jsdoc/require-description': 'error',
-            'jsdoc/require-jsdoc': ['error', { require: { ClassDeclaration: true, FunctionDeclaration: true, MethodDefinition: true, ArrowFunctionExpression: true } }],
+            'jsdoc/require-jsdoc': ['error', REQUIRE_JSDOC],
             'jsdoc/tag-lines': ['error', 'never', { startLines: 0 }],
         },
-    },
-    {
-        // A selector entry needs no more than a trailing comment.
-        files: ['cypress/support/pages/**/selectors.js'],
-        rules: { 'jsdoc/require-jsdoc': 'off' },
     },
     {
         // A spec reads as steps. Browser commands belong to page objects and utils.
         files: ['cypress/tests/**/*.js'],
         rules: {
-            'jsdoc/require-jsdoc': ['error', { contexts: [TEST_BLOCKS] }],
+            'jsdoc/require-jsdoc': ['error', { ...REQUIRE_JSDOC, contexts: [TEST_BLOCKS] }],
             'no-restricted-globals': ['error', { name: 'cy', message: 'Call a page object or util instead.' }],
         },
     },

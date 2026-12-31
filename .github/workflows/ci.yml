@@ -1,6 +1,7 @@
 name: Lint
 
-# Lint only. The practice site puts a bot check in front of GitHub's servers, so the tests are run locally.
+# Lint and unit tests only. The practice site puts a bot check in front of GitHub's servers, so the Cypress specs are
+# run locally.
 on:
     push:
         branches: [master]
@@ -27,3 +28,4 @@ jobs:
                   cache: npm
             - run: npm ci
             - run: npm run lint
+            - run: npm run test:unit
