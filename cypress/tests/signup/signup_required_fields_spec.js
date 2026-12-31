@@ -6,9 +6,9 @@ import { TEST_TAG_REGRESSION } from '@utils/tags';
 import { buildUser } from '@utils/users';
 
 describe('Sign-up: input validation and edge cases', () => {
-    // Representative required fields across account details, identity, and contact groups.
+    // One required field per form group.
     const REQUIRED_FIELDS = ['name', 'password', 'mobileNumber'];
-    // Every box of the second step that the form requires, in form order.
+    // All required fields, in form order.
     const ALL_REQUIRED_FIELDS = [
         'name', 'password', 'firstName', 'lastName', 'address1', 'state', 'city', 'zipcode', 'mobileNumber',
     ];
@@ -20,7 +20,7 @@ describe('Sign-up: input validation and edge cases', () => {
     let user;
 
     /**
-     * Prepares a fresh test user before each test.
+     * Opens signup with a new user.
      */
     beforeEach('Prepare a fresh user', () => {
         user = buildUser();
@@ -28,7 +28,7 @@ describe('Sign-up: input validation and edge cases', () => {
     });
 
     /**
-     * Removes the account, in case a test created one.
+     * Deletes any account made.
      */
     afterEach('Delete the account', () => {
         deleteAccount(user);
@@ -36,8 +36,7 @@ describe('Sign-up: input validation and edge cases', () => {
 
     REQUIRED_FIELDS.forEach((field) => {
         /**
-         * Test Description: Sends the form with one required field empty and verifies that only that field stops it,
-         * that nothing is sent and that no account exists.
+         * Test Description: One empty required field blocks the form and no account is made.
          */
         it(`Does not create an account without ${field}`, TEST_TAG_REGRESSION, () => {
             loginPage.configureSignupForm({ name: user.name, email: user.email, submit: true });
@@ -48,8 +47,7 @@ describe('Sign-up: input validation and edge cases', () => {
     });
 
     /**
-     * Test Description: On one filled in form, empties each required field in turn, with every other one filled, and
-     * verifies that it alone stops the form. No account is made.
+     * Test Description: Each required field alone blocks a filled form.
      */
     it('Stops the form at each required field on its own', TEST_TAG_REGRESSION, () => {
         loginPage.configureSignupForm({ name: user.name, email: user.email, submit: true });
@@ -64,8 +62,7 @@ describe('Sign-up: input validation and edge cases', () => {
     });
 
     /**
-     * Test Description: Sends the form with nothing typed into it and verifies that every required field but the
-     * prefilled name is refused, with focus on the first.
+     * Test Description: An untouched form is refused at every empty required field.
      */
     it('Refuses an untouched form at every empty required field', TEST_TAG_REGRESSION, () => {
         loginPage.configureSignupForm({ name: user.name, email: user.email, submit: true });
@@ -79,8 +76,7 @@ describe('Sign-up: input validation and edge cases', () => {
 
     INVALID_EMAILS.forEach((badEmail) => {
         /**
-         * Test Description: Starts sign-up with a badly formed email address and verifies the browser refuses it
-         * and sends nothing.
+         * Test Description: A badly formed email is refused and nothing is sent.
          */
         it(`Refuses badly formed email "${badEmail}"`, TEST_TAG_REGRESSION, () => {
             loginPage.configureSignupForm({ name: user.name, email: badEmail, submit: true });
@@ -89,8 +85,7 @@ describe('Sign-up: input validation and edge cases', () => {
     });
 
     /**
-     * Test Description: On one loaded page, sends an empty email, several more badly formed ones, an empty name and
-     * an empty form, and verifies that the browser refuses each without sending anything.
+     * Test Description: Other incomplete or malformed first steps are refused unsent.
      */
     it('Refuses every other incomplete or badly formed first step', TEST_TAG_REGRESSION, () => {
         MORE_INVALID_EMAILS.forEach((badEmail) => {
@@ -104,7 +99,7 @@ describe('Sign-up: input validation and edge cases', () => {
     });
 
     /**
-     * Test Description: Submits very long name and address values and verifies the account is created and saved.
+     * Test Description: Very long name and address values are saved.
      */
     it('Accepts very long text in name and address fields', TEST_TAG_REGRESSION, () => {
         const longUser = {
@@ -118,7 +113,7 @@ describe('Sign-up: input validation and edge cases', () => {
     });
 
     /**
-     * Test Description: Registers a user with non-English accented characters and verifies they are saved intact.
+     * Test Description: Accented characters are saved intact.
      */
     it('Accepts non-English and accented names', TEST_TAG_REGRESSION, () => {
         const internationalUser = {

@@ -1,7 +1,6 @@
 name: Lint
 
-# Lint and unit tests only. The practice site puts a bot check in front of GitHub's servers, so the Cypress specs are
-# run locally.
+# No specs here: the site bot-checks GitHub's servers.
 on:
     push:
         branches: [master]

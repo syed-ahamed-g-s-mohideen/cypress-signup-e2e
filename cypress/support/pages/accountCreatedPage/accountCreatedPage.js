@@ -3,16 +3,14 @@ import { assertNoUnknownKeys } from '@utils/options';
 import selectors from './selectors';
 
 /**
- * The page shown after an account is made, and the step from it back to the shop.
+ * The account confirmation page.
  */
 class AccountCreatedPage {
     /**
-     * Acts on the confirmation page, which must be on screen.
-     * @param {object} [config] - What to do.
-     * @param {boolean} [config.continueToShop] - Presses "Continue" and waits for the confirmation page to be left.
-     * @param {string} [config.signedInAs] - Verifies afterwards that the top menu names this user as signed in.
-     * @returns {void}
-     * @throws {Error} On a key that is not listed here.
+     * Acts on the confirmation page.
+     * @param {object} [config] - Actions.
+     * @param {boolean} [config.continueToShop] - Presses "Continue".
+     * @param {string} [config.signedInAs] - Name to verify after.
      * @example
      * accountCreatedPage.configureAccountCreated({ continueToShop: true, signedInAs: 'Asha' });
      */
@@ -29,12 +27,10 @@ class AccountCreatedPage {
     }
 
     /**
-     * Checks the confirmation and who the site says is signed in. A key left out is not checked.
-     * @param {object} [expected] - What the site should show.
-     * @param {boolean} [expected.created] - `true` when the "Account Created!" page must be on screen.
-     * @param {string | false} [expected.signedInAs] - Display name in the top menu, or `false` for nobody signed in.
-     * @returns {void}
-     * @throws {Error} On a key that is not listed here.
+     * Checks the given values.
+     * @param {object} [expected] - Expected values.
+     * @param {true} [expected.created] - Confirmation is shown.
+     * @param {string | false} [expected.signedInAs] - Menu name, or `false` for nobody.
      * @example
      * accountCreatedPage.checkAccountCreated({ signedInAs: false });
      */
@@ -44,11 +40,21 @@ class AccountCreatedPage {
             cy.location('pathname').should('eq', '/account_created');
             cy.get(selectors.heading).should('have.text', 'Account Created!');
         }
-        if (signedInAs === false) {
-            cy.get(selectors.navigation).should('be.visible').and('not.contain.text', 'Logged in as');
-        } else if (signedInAs !== undefined) {
-            cy.get(selectors.navigation).should('contain.text', `Logged in as ${signedInAs}`);
+        if (signedInAs !== undefined) {
+            this.#checkSignedIn(signedInAs);
         }
+    }
+
+    /**
+     * Checks the menu's signed-in name.
+     * @param {string | false} name - Name, or `false` for nobody.
+     */
+    #checkSignedIn(name) {
+        if (name === false) {
+            cy.get(selectors.navigation).should('be.visible').and('not.contain.text', 'Logged in as');
+            return;
+        }
+        cy.get(selectors.navigation).should('contain.text', `Logged in as ${name}`);
     }
 }
 

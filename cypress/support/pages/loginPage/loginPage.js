@@ -1,6 +1,6 @@
 import { checkRefusedFields, replaceText } from '@utils/forms';
-import { assertNoUnknownKeys } from '@utils/options';
-import { watchPost } from '@utils/requests';
+import { applyGiven, assertNoUnknownKeys } from '@utils/options';
+import { checkPostSent, watchPost } from '@utils/requests';
 
 import selectors from './selectors';
 
@@ -8,19 +8,16 @@ import selectors from './selectors';
 const FORM_FIELDS = { name: selectors.signupName, email: selectors.signupEmail };
 
 /**
- * The "Signup / Login" page, with the "New User Signup" form that is the first step of signing up.
+ * The signup and login page.
  */
 class LoginPage {
     /**
-     * Fills in the "New User Signup" form and, when asked, sends it. A key left out is left alone, `''` empties a box.
-     * Sending also starts watching for the request, so that `checkSignupForm` can say whether one went out.
-     * @param {object} [config] - What to do.
+     * Fills in the signup form and sends it, as asked.
+     * @param {object} [config] - Actions.
      * @param {boolean} [config.visit] - Opens the page first.
-     * @param {string} [config.name] - Display name.
-     * @param {string} [config.email] - Email address.
-     * @param {boolean} [config.submit] - Presses "Signup".
-     * @returns {void}
-     * @throws {Error} On a key that is not listed here.
+     * @param {string} [config.name] - Name; `''` empties.
+     * @param {string} [config.email] - Email; `''` empties.
+     * @param {boolean} [config.submit] - Sends and watches the request.
      * @example
      * loginPage.configureSignupForm({ visit: true, name: 'Asha', email: 'asha@example.com', submit: true });
      */
@@ -42,44 +39,40 @@ class LoginPage {
     }
 
     /**
-     * Checks the "New User Signup" form and what became of the last attempt to send it. A key left out is not checked.
-     * @param {object} [expected] - What the page should show.
-     * @param {string} [expected.name] - Value of the name box.
-     * @param {string} [expected.email] - Value of the email box.
-     * @param {string | false} [expected.error] - Why the sign-up was refused, or `false` for no reason shown.
-     * @param {Array<'name' | 'email'>} [expected.refusedFields] - Every box the browser refuses, in form order. It
-     *     moves focus to the first. `[]` for none.
-     * @param {boolean} [expected.requestSent] - Whether pressing "Signup" sent the form to the site.
-     * @returns {void}
-     * @throws {Error} On a key that is not listed here, or a field name the form does not have.
+     * Checks the given values.
+     * @param {object} [expected] - Expected values.
+     * @param {string} [expected.name] - Name box.
+     * @param {string} [expected.email] - Email box.
+     * @param {string | false} [expected.error] - Refusal reason, or `false` for none.
+     * @param {Array<'name' | 'email'>} [expected.refusedFields] - Browser-refused boxes, in order.
+     * @param {boolean} [expected.requestSent] - Form was posted.
      * @example
      * loginPage.checkSignupForm({ refusedFields: ['email'], requestSent: false });
      */
     checkSignupForm({ name, email, error, refusedFields, requestSent, ...unknown } = {}) {
         assertNoUnknownKeys('checkSignupForm', unknown);
-        if (name !== undefined) {
-            cy.get(selectors.signupName).should('have.value', name);
-        }
-        if (email !== undefined) {
-            cy.get(selectors.signupEmail).should('have.value', email);
-        }
+        applyGiven([
+            [name, (value) => cy.get(selectors.signupName).should('have.value', value)],
+            [email, (value) => cy.get(selectors.signupEmail).should('have.value', value)],
+            [error, (reason) => this.#checkError(reason)],
+            [refusedFields, (expected) => {
+                checkRefusedFields({ form: selectors.signupForm, fields: FORM_FIELDS, expected, path: '/login' });
+            }],
+            [requestSent, (sent) => checkPostSent('signupStart', sent)],
+        ]);
+    }
+
+    /**
+     * Checks the refusal reason.
+     * @param {string | false} error - Text, or `false` for none.
+     */
+    #checkError(error) {
         if (error === false) {
             cy.get(selectors.signupButton).should('be.visible');
             cy.get(selectors.signupError).should('not.exist');
-        } else if (error !== undefined) {
-            cy.get(selectors.signupError).should('have.text', error);
+            return;
         }
-        if (refusedFields !== undefined) {
-            checkRefusedFields({
-                form: selectors.signupForm,
-                fields: FORM_FIELDS,
-                expected: refusedFields,
-                path: '/login',
-            });
-        }
-        if (requestSent !== undefined) {
-            cy.get('@signupStart').should(requestSent ? 'have.been.calledOnce' : 'not.have.been.called');
-        }
+        cy.get(selectors.signupError).should('have.text', error);
     }
 }
 

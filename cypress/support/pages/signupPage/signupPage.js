@@ -1,12 +1,12 @@
 import accountCreatedPage from '@pages/accountCreatedPage/accountCreatedPage';
 import loginPage from '@pages/loginPage/loginPage';
 import { checkRefusedFields, replaceText } from '@utils/forms';
-import { assertNoUnknownKeys } from '@utils/options';
-import { watchPost } from '@utils/requests';
+import { applyGiven, assertNoUnknownKeys, assertOneOf } from '@utils/options';
+import { checkPostSent, watchPost } from '@utils/requests';
 
 import selectors from './selectors';
 
-// Field names, each group in the order the fields have on the form.
+// Field names, in form order.
 const TEXT_FIELDS = [
     'name', 'password', 'firstName', 'lastName', 'company', 'address1', 'address2', 'state', 'city', 'zipcode',
     'mobileNumber',
@@ -19,36 +19,32 @@ const FORM_ORDER = [
 ];
 
 /**
- * The "Enter Account Information" form, the second step of the sign-up.
+ * The account details form.
  */
 class SignupPage {
     /**
-     * Fills in the form and, when asked, sends it. A key left out is left alone, `''` empties a box or puts a date
-     * list back to its heading. Each value is verified after it is set. Sending also starts watching for the request,
-     * so that `checkAccountForm` can say whether one went out.
-     * @param {object} [config] - What to fill in. A user from buildUser can be passed as it is.
-     * @param {'Mr' | 'Mrs'} [config.title] - Title radio button.
+     * Fills in and verifies the given fields, then sends if asked.
+     * @param {object} [config] - Values; a buildUser user fits.
+     * @param {'Mr' | 'Mrs'} [config.title] - Title.
      * @param {string} [config.name] - Display name.
-     * @param {string} [config.email] - Not typed, as the form locks it: verifies that the form holds this address.
-     * @param {string} [config.password] - Password. Its typing is kept out of the command log.
-     * @param {string} [config.birthDay] - Day of birth, as the list value.
-     * @param {string} [config.birthMonth] - Month of birth, as the list value, "1" to "12".
-     * @param {string} [config.birthYear] - Year of birth.
-     * @param {boolean} [config.newsletter] - The newsletter checkbox.
-     * @param {boolean} [config.offers] - The special offers checkbox.
+     * @param {string} [config.email] - Locked; only verified.
+     * @param {string} [config.password] - Unlogged.
+     * @param {string} [config.birthDay] - List value.
+     * @param {string} [config.birthMonth] - "1" to "12".
+     * @param {string} [config.birthYear] - Year.
+     * @param {boolean} [config.newsletter] - Newsletter box.
+     * @param {boolean} [config.offers] - Offers box.
      * @param {string} [config.firstName] - First name.
      * @param {string} [config.lastName] - Last name.
      * @param {string} [config.company] - Company.
-     * @param {string} [config.address1] - First address line.
-     * @param {string} [config.address2] - Second address line.
-     * @param {string} [config.country] - One of the countries in the list.
+     * @param {string} [config.address1] - Street.
+     * @param {string} [config.address2] - Extra line.
+     * @param {string} [config.country] - Listed country.
      * @param {string} [config.state] - State.
      * @param {string} [config.city] - City.
      * @param {string} [config.zipcode] - Zip code.
-     * @param {string} [config.mobileNumber] - Mobile number.
-     * @param {boolean} [config.submit] - Presses "Create Account" after filling in.
-     * @returns {void}
-     * @throws {Error} On a key that is not listed here, or a title other than "Mr" or "Mrs".
+     * @param {string} [config.mobileNumber] - Mobile.
+     * @param {boolean} [config.submit] - Creates the account.
      * @example
      * signupPage.configureAccount({ ...user, mobileNumber: '', submit: true });
      */
@@ -57,20 +53,16 @@ class SignupPage {
         address1, address2, country, state, city, zipcode, mobileNumber, submit, ...unknown
     } = {}) {
         assertNoUnknownKeys('configureAccount', unknown);
-        if (title !== undefined && !TITLES.includes(title)) {
-            throw new Error(`configureAccount: "title" must be one of ${TITLES.join(', ')}, got "${title}".`);
-        }
+        assertOneOf('configureAccount', 'title', title, TITLES);
         const texts = {
             name, password, firstName, lastName, company, address1, address2, state, city, zipcode, mobileNumber,
         };
         const lists = { birthDay, birthMonth, birthYear, country };
 
-        if (email !== undefined) {
-            cy.get(selectors.email).should('be.disabled').and('have.value', email);
-        }
-        if (title !== undefined) {
-            cy.get(selectors.title(title)).check();
-        }
+        applyGiven([
+            [email, (address) => cy.get(selectors.email).should('be.disabled').and('have.value', address)],
+            [title, (chosen) => cy.get(selectors.title(chosen)).check()],
+        ]);
         LIST_FIELDS.filter((field) => lists[field] !== undefined).forEach((field) => {
             this.#configureList(field, lists[field]);
         });
@@ -89,34 +81,30 @@ class SignupPage {
     }
 
     /**
-     * Checks the form and what became of the last attempt to send it. A key left out is not checked.
-     * @param {object} [expected] - What the form should show. A user from buildUser can be passed as it is.
-     * @param {boolean} [expected.shown] - `false` when the form must not be offered at all. Nothing else is checked
-     *     in that case.
-     * @param {'Mr' | 'Mrs' | false} [expected.title] - Chosen title, or `false` for none.
+     * Checks the given values.
+     * @param {object} [expected] - Values; a buildUser user fits.
+     * @param {boolean} [expected.shown] - `false`: form absent, nothing else checked.
+     * @param {'Mr' | 'Mrs' | false} [expected.title] - Title, or `false` for none.
      * @param {string} [expected.name] - Display name.
-     * @param {string} [expected.email] - The locked email address.
+     * @param {string} [expected.email] - Locked email.
      * @param {string} [expected.password] - Password.
-     * @param {string} [expected.birthDay] - Day of birth.
-     * @param {string} [expected.birthMonth] - Month of birth.
-     * @param {string} [expected.birthYear] - Year of birth.
-     * @param {boolean} [expected.newsletter] - The newsletter checkbox.
-     * @param {boolean} [expected.offers] - The special offers checkbox.
+     * @param {string} [expected.birthDay] - Day.
+     * @param {string} [expected.birthMonth] - Month.
+     * @param {string} [expected.birthYear] - Year.
+     * @param {boolean} [expected.newsletter] - Newsletter box.
+     * @param {boolean} [expected.offers] - Offers box.
      * @param {string} [expected.firstName] - First name.
      * @param {string} [expected.lastName] - Last name.
      * @param {string} [expected.company] - Company.
-     * @param {string} [expected.address1] - First address line.
-     * @param {string} [expected.address2] - Second address line.
-     * @param {string} [expected.country] - Chosen country.
+     * @param {string} [expected.address1] - Street.
+     * @param {string} [expected.address2] - Extra line.
+     * @param {string} [expected.country] - Country.
      * @param {string} [expected.state] - State.
      * @param {string} [expected.city] - City.
      * @param {string} [expected.zipcode] - Zip code.
-     * @param {string} [expected.mobileNumber] - Mobile number.
-     * @param {string[]} [expected.refusedFields] - Every field the browser refuses, in form order. It moves focus to
-     *     the first and stays on the form. `[]` for none.
-     * @param {boolean} [expected.requestSent] - Whether pressing "Create Account" sent the form to the site.
-     * @returns {void}
-     * @throws {Error} On a key that is not listed here, or a field name the form does not have.
+     * @param {string} [expected.mobileNumber] - Mobile.
+     * @param {string[]} [expected.refusedFields] - Browser-refused fields, in order.
+     * @param {boolean} [expected.requestSent] - Form was posted.
      * @example
      * signupPage.checkAccountForm({ refusedFields: ['city'], requestSent: false });
      */
@@ -135,10 +123,8 @@ class SignupPage {
             return;
         }
         cy.get(selectors.createAccount).should('be.visible');
-        if (title === false) {
-            cy.get(selectors.anyTitle).filter(':checked').should('not.exist');
-        } else if (title !== undefined) {
-            cy.get(selectors.title(title)).should('be.checked');
+        if (title !== undefined) {
+            this.#checkTitle(title);
         }
         Object.entries(values).filter(([, value]) => value !== undefined).forEach(([field, value]) => {
             cy.get(selectors[field]).should('have.value', value);
@@ -148,23 +134,30 @@ class SignupPage {
                 cy.get(selectors[box]).should(checked ? 'be.checked' : 'not.be.checked');
             }
         });
-        if (refusedFields !== undefined) {
-            checkRefusedFields({
-                form: selectors.accountForm,
-                fields: Object.fromEntries(FORM_ORDER.map((field) => [field, selectors[field]])),
-                expected: refusedFields,
-                path: '/signup',
-            });
-        }
-        if (requestSent !== undefined) {
-            cy.get('@signupRequest').should(requestSent ? 'have.been.calledOnce' : 'not.have.been.called');
-        }
+        applyGiven([
+            [refusedFields, (expected) => {
+                const fields = Object.fromEntries(FORM_ORDER.map((field) => [field, selectors[field]]));
+                checkRefusedFields({ form: selectors.accountForm, fields, expected, path: '/signup' });
+            }],
+            [requestSent, (sent) => checkPostSent('signupRequest', sent)],
+        ]);
     }
 
     /**
-     * Makes an account through both pages, starting on the open sign-up page, and verifies the confirmation.
-     * @param {object} user - A user from buildUser, or one with some of its values replaced.
-     * @returns {void}
+     * Checks the chosen title.
+     * @param {'Mr' | 'Mrs' | false} title - Title, or `false` for none.
+     */
+    #checkTitle(title) {
+        if (title === false) {
+            cy.get(selectors.anyTitle).filter(':checked').should('not.exist');
+            return;
+        }
+        cy.get(selectors.title(title)).should('be.checked');
+    }
+
+    /**
+     * Signs up through both forms from the open signup page.
+     * @param {object} user - Test user.
      * @example
      * signupPage.addAccount(buildUser());
      */
@@ -178,10 +171,9 @@ class SignupPage {
     }
 
     /**
-     * Picks a value in one of the lists.
-     * @param {string} field - Name of the list, as in the user object.
-     * @param {string} value - Option value, or `''` for the list's heading.
-     * @returns {void}
+     * Picks a list value.
+     * @param {string} field - List name.
+     * @param {string} value - Option, or `''` for the heading.
      */
     #configureList(field, value) {
         cy.get(selectors[field]).select(value);
@@ -189,17 +181,12 @@ class SignupPage {
     }
 
     /**
-     * Ticks or unticks a checkbox.
+     * Sets a checkbox.
      * @param {string} box - "newsletter" or "offers".
-     * @param {boolean} checked - Whether it should end up ticked.
-     * @returns {void}
+     * @param {boolean} checked - Wanted state.
      */
     #configureCheckbox(box, checked) {
-        if (checked) {
-            cy.get(selectors[box]).check();
-        } else {
-            cy.get(selectors[box]).uncheck();
-        }
+        cy.get(selectors[box])[checked ? 'check' : 'uncheck']();
         cy.get(selectors[box]).should(checked ? 'be.checked' : 'not.be.checked');
     }
 }

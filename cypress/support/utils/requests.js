@@ -1,12 +1,20 @@
 /**
- * Watches for a form being sent, without touching the request. The spy under the alias is called once for each one.
- * @param {string} path - Path the form posts to.
- * @param {string} alias - Name to read the spy back by.
- * @returns {void}
+ * Spies on posts without altering them.
+ * @param {string} path - Posted path.
+ * @param {string} alias - Spy name.
  */
 export const watchPost = (path, alias) => {
     const onRequest = cy.spy().as(alias);
     cy.intercept('POST', path, (req) => {
         onRequest(req);
     });
+};
+
+/**
+ * Checks whether a watched form was sent.
+ * @param {string} alias - Spy name.
+ * @param {boolean} sent - Sent once, or not at all.
+ */
+export const checkPostSent = (alias, sent) => {
+    cy.get(`@${alias}`).should(sent ? 'have.been.calledOnce' : 'not.have.been.called');
 };

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { buildUser, COUNTRIES } from '../cypress/support/utils/users.js';
 
-// Enough users to meet most values buildUser chooses from, without slowing the run.
+// Enough to hit most random choices.
 const USERS = Array.from({ length: 50 }, buildUser);
 
 describe('buildUser', () => {
