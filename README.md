@@ -6,7 +6,7 @@ shop. It needs no account and no key.
 | Spec | What it covers |
 |---|---|
 | `signup_register_spec.js` | a new user registers through both steps; an email that is already registered is refused |
-| `signup_required_fields_spec.js` | each required field, left empty, stops the form, and no other field does |
+| `signup_required_fields_spec.js` | an empty name, password or mobile number stops the form, and no other field does; badly formed emails are refused; long text and accented names are saved as typed |
 
 ## Run it
 
@@ -53,14 +53,6 @@ cypress/
 The badge reflects ESLint only (`npm run lint`) on every push to `master` and every pull request. GitHub Actions does
 not run the Cypress specs: the practice site shows GitHub's servers a bot check instead of its pages, and the suite
 does not try to get past it. Run the tests on your own machine.
-
-Latest local run (`npm run cy:run`, 2026-12-30, Cypress 16.7.0, headless Chrome 159):
-
-| Spec | Tests | Passing | Failing | Duration |
-|---|---:|---:|---:|---:|
-| `signup_register_spec.js` | 2 | 2 | 0 | 00:15 |
-| `signup_required_fields_spec.js` | 9 | 9 | 0 | 01:32 |
-| **Total** | **11** | **11** | **0** | **01:47** |
 
 ## Limits
 
