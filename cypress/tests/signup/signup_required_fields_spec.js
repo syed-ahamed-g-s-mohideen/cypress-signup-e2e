@@ -14,7 +14,7 @@ describe('Sign-up: input validation and edge cases', () => {
     ];
     const INVALID_EMAILS = ['not-an-email', 'missing-domain@'];
     const MORE_INVALID_EMAILS = [
-        '', '@missing-name.example.com', 'two@@example.com', 'a space@example.com', 'name@.example.com',
+        '', '@missing-name.example.com', 'two@@example.com', 'a,comma@example.com', 'name@.example.com',
     ];
 
     let user;
@@ -56,8 +56,9 @@ describe('Sign-up: input validation and edge cases', () => {
         signupPage.configureAccount(user);
         signupPage.checkAccountForm({ refusedFields: [] });
         ALL_REQUIRED_FIELDS.forEach((field) => {
-            signupPage.configureAccount({ ...user, [field]: '', submit: true });
+            signupPage.configureAccount({ [field]: '', submit: true });
             signupPage.checkAccountForm({ refusedFields: [field], requestSent: false });
+            signupPage.configureAccount({ [field]: user[field] });
         });
         checkAccountMissing(user.email);
     });

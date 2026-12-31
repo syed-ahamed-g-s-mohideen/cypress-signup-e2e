@@ -5,7 +5,7 @@ const selectors = {
      * @returns {string} Its selector.
      */
     title: (title) => `input[name=title][value="${title}"]`,
-    anyTitle: 'input[name=title]',
+    anyTitle: 'input[name=title]', // Every title radio button
     name: '[data-qa=name]', // Display name, filled in from the first step
     email: '[data-qa=email]', // Filled in from the first step and locked
     password: '[data-qa=password]',
@@ -25,7 +25,7 @@ const selectors = {
     zipcode: '[data-qa=zipcode]',
     mobileNumber: '[data-qa=mobile_number]',
     createAccount: '[data-qa=create-account]', // Sends the form
-    accountForm: 'form:has([data-qa=create-account])',
+    accountForm: 'form:has([data-qa=create-account])', // Form around the button
 };
 
 export default selectors;
