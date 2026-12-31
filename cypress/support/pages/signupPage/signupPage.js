@@ -91,7 +91,8 @@ class SignupPage {
     /**
      * Checks the form and what became of the last attempt to send it. A key left out is not checked.
      * @param {object} [expected] - What the form should show. A user from buildUser can be passed as it is.
-     * @param {boolean} [expected.shown] - `false` when the form must not be offered at all; nothing else is checked then.
+     * @param {boolean} [expected.shown] - `false` when the form must not be offered at all. Nothing else is checked
+     *     in that case.
      * @param {'Mr' | 'Mrs' | false} [expected.title] - Chosen title, or `false` for none.
      * @param {string} [expected.name] - Display name.
      * @param {string} [expected.email] - The locked email address.
